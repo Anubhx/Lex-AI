@@ -3,6 +3,7 @@ import { useAuth } from "@clerk/nextjs";
 import { SignInButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import UploadZone from "@/components/UploadZone";
+import SampleContractDropdown from "@/components/SampleContractDropdown";
 
 export default function HomePage() {
   const { isSignedIn } = useAuth();
@@ -66,7 +67,7 @@ export default function HomePage() {
       {/* Hero */}
       <section style={{
         position: "relative", zIndex: 1,
-        padding: "8rem 2rem 4rem",
+        padding: "7rem 2rem 4rem",
         display: "flex", flexDirection: "column",
         alignItems: "center", textAlign: "center"
       }}>
@@ -78,13 +79,13 @@ export default function HomePage() {
           color: "var(--green)", fontWeight: 500, letterSpacing: "0.05em"
         }}>
           <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--green)", display: "inline-block" }} />
-          POWERED BY GEMINI AI + RAG
+          POWERED BY GEMINI 3.5 FLASH + INDIAN CONTRACT ACT AUDIT
         </div>
 
         <h1 style={{
-          fontSize: "clamp(2.8rem, 6vw, 4.5rem)",
+          fontSize: "clamp(2.6rem, 5.5vw, 4.2rem)",
           fontWeight: 800, letterSpacing: "-0.04em",
-          lineHeight: 1.05, maxWidth: "820px", marginBottom: "1.5rem",
+          lineHeight: 1.05, maxWidth: "860px", marginBottom: "1.5rem",
           textShadow: "0 0 80px rgba(16,185,129,0.2)"
         }}>
           Know What You&apos;re<br />
@@ -93,32 +94,38 @@ export default function HomePage() {
 
         <p style={{
           color: "var(--muted)", fontSize: "1.05rem",
-          maxWidth: "480px", lineHeight: 1.7, marginBottom: "3rem"
+          maxWidth: "520px", lineHeight: 1.7, marginBottom: "2.5rem"
         }}>
-          Upload any legal contract and get instant AI-powered risk analysis.
-          Spot red flags, missing clauses, and risky terms in 60 seconds.
+          Upload any legal contract or test our instant samples. Spot Section 27 non-compete traps,
+          run live side-by-side AI redlining, and export negotiated Word (.docx) documents at zero cost.
         </p>
 
-        <div style={{ width: "100%", maxWidth: "560px" }}>
+        <div style={{ width: "100%", maxWidth: "580px", display: "flex", flexDirection: "column", gap: "1rem" }}>
           {isSignedIn ? (
             <UploadZone />
           ) : (
-            <div style={{
-              border: "1px dashed var(--green-border)",
-              borderRadius: "16px", padding: "3rem 2rem",
-              background: "var(--green-glow)",
-              display: "flex", flexDirection: "column",
-              alignItems: "center", gap: "1rem"
-            }}>
-              <div style={{ fontSize: "2rem" }}>⚖️</div>
-              <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>Sign up to start analyzing contracts</p>
-              <Link href="/sign-up" style={{
-                background: "var(--green)", color: "#000",
-                padding: "0.7rem 2rem", borderRadius: "8px",
-                fontWeight: 700, fontSize: "0.9rem", textDecoration: "none"
+            <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <SampleContractDropdown />
+
+              <div style={{
+                border: "1px dashed var(--green-border)",
+                borderRadius: "16px", padding: "2.5rem 2rem",
+                background: "var(--green-glow)",
+                display: "flex", flexDirection: "column",
+                alignItems: "center", gap: "1rem"
               }}>
-                Analyze My Contract Free →
-              </Link>
+                <div style={{ fontSize: "2rem" }}>⚖️</div>
+                <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0 }}>
+                  Upload your own agreement or sign up for full account persistence
+                </p>
+                <Link href="/sign-up" style={{
+                  background: "var(--green)", color: "#000",
+                  padding: "0.65rem 2rem", borderRadius: "8px",
+                  fontWeight: 700, fontSize: "0.85rem", textDecoration: "none"
+                }}>
+                  Analyze My Contract Free →
+                </Link>
+              </div>
             </div>
           )}
         </div>
@@ -127,23 +134,24 @@ export default function HomePage() {
       {/* Stats */}
       <section style={{ position: "relative", zIndex: 1, padding: "0 2rem 5rem" }}>
         <div style={{
-          maxWidth: "700px", margin: "0 auto",
-          display: "grid", gridTemplateColumns: "repeat(3, 1fr)",
+          maxWidth: "750px", margin: "0 auto",
+          display: "grid", gridTemplateColumns: "repeat(4, 1fr)",
           gap: "1px", border: "1px solid var(--border)",
           borderRadius: "16px", overflow: "hidden"
         }}>
           {[
-            { value: "60s", label: "Average analysis time" },
-            { value: "18", label: "Clause types checked" },
-            { value: "100%", label: "Free to start" },
+            { value: "60s", label: "Analysis speed" },
+            { value: "Sec 27", label: "Indian Act checks" },
+            { value: "Live Diff", label: "Side-by-side redline" },
+            { value: "DOCX", label: "1-click export" },
           ].map((s) => (
             <div key={s.label} style={{
-              padding: "2rem", textAlign: "center",
+              padding: "1.8rem 1rem", textAlign: "center",
               background: "rgba(255,255,255,0.02)",
               backdropFilter: "blur(12px)"
             }}>
-              <div style={{ fontSize: "2rem", fontWeight: 800, color: "var(--green)", letterSpacing: "-0.03em" }}>{s.value}</div>
-              <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginTop: "0.3rem" }}>{s.label}</div>
+              <div style={{ fontSize: "1.7rem", fontWeight: 800, color: "var(--green)", letterSpacing: "-0.03em" }}>{s.value}</div>
+              <div style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: "0.3rem" }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -152,13 +160,14 @@ export default function HomePage() {
       {/* Features */}
       <section style={{ position: "relative", zIndex: 1, padding: "0 2rem 6rem", maxWidth: "900px", margin: "0 auto" }}>
         <h2 style={{ textAlign: "center", fontSize: "1.8rem", fontWeight: 700, letterSpacing: "-0.03em", marginBottom: "3rem" }}>
-          Everything you need to review a contract
+          Everything you need to review and negotiate contracts
         </h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1rem" }}>
           {[
-            { icon: "🚨", title: "Red Flag Detection", desc: "Uncapped liability, auto-renewals, one-sided termination — AI catches what lawyers charge $500/hr to find." },
-            { icon: "📋", title: "Missing Clause Check", desc: "Automatically checks 18 standard clauses and flags every gap before it becomes a legal problem." },
-            { icon: "💬", title: "Ask Anything", desc: "Ask any question in plain English. Get cited answers pulled directly from your contract." },
+            { icon: "⚡", title: "Live Side-by-Side Diffing", desc: "Click 'Fix Risk' to view original vs AI-negotiated clause in a visual diff editor. Accept and update full contract with 1 click." },
+            { icon: "🇮🇳", title: "Indian Contract Act Audit", desc: "Catches void post-employment non-competes under Section 27, Perkins Eastman arbitration traps, and Stamp Duty omissions." },
+            { icon: "📥", title: "Export to Negotiated DOCX", desc: "Download the final redlined agreement directly as a formatted Word document with highlighted revisions and executive summaries." },
+            { icon: "📋", title: "18-Item Standard Checklist", desc: "Automatically verifies liability caps, indemnification, force majeure, dispute seats, and data protection terms." },
           ].map((f) => (
             <div key={f.title} style={{
               borderRadius: "14px", padding: "1.8rem",
@@ -188,7 +197,7 @@ export default function HomePage() {
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--green)" }} />
           <span style={{ fontSize: "0.8rem", fontWeight: 600 }}>LexAI</span>
         </div>
-        <span style={{ fontSize: "0.75rem", color: "var(--muted)" }}>© 2026 · Built with Gemini AI</span>
+        <span style={{ fontSize: "0.75rem", color: "var(--muted)" }}>© 2026 · Built with Gemini 3.5 Flash · Zero-Cost Legal Tech</span>
       </footer>
     </main>
   );

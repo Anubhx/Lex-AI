@@ -1,31 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { geminiModel } from "@/lib/geminiClient";
+import { callGeminiWithKeyAndModelFallback } from "@/lib/geminiClient";
 import { analyzeContractPrompt } from "@/prompts/analyzeContract";
-
-async function callGeminiWithRetry(prompt: string, maxAttempts = 3) {
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      const result = await geminiModel.generateContent(prompt);
-      return result;
-    } catch (err: unknown) {
-      const isRetryable = err instanceof Error &&
-        (err.message.includes("503") ||
-         err.message.includes("529") ||
-         err.message.includes("overloaded") ||
-         err.message.includes("Service Unavailable"));
-
-      if (isRetryable && attempt < maxAttempts) {
-        const delay = attempt * 5000;
-        console.log(`Gemini overloaded (attempt ${attempt}/${maxAttempts}), retrying in ${delay / 1000}s...`);
-        await new Promise(r => setTimeout(r, delay));
-      } else {
-        throw err;
-      }
-    }
-  }
-}
 
 export async function POST(req: NextRequest) {
   let contractId: string | undefined;
@@ -60,11 +37,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Contract text not found" }, { status: 400 });
     }
 
-    // Run AI analysis with retry
+    // Run AI analysis with automatic key rotation and model fallback
     const prompt = analyzeContractPrompt(contractText);
-    const result = await callGeminiWithRetry(prompt);
+    const rawResponse = await callGeminiWithKeyAndModelFallback(prompt, {
+      preferredModel: "gemini-3.5-flash",
+      temperature: 0.2,
+    });
 
-    const rawText = result!.response.text()
+    const rawText = rawResponse
       .replace(/```json/gi, "")
       .replace(/```/g, "")
       .trim();
@@ -74,10 +54,13 @@ export async function POST(req: NextRequest) {
       analysis = JSON.parse(rawText);
     } catch {
       console.error("Failed to parse AI response:", rawText);
-      return NextResponse.json({ error: "AI returned invalid response. Please try again." }, { status: 500 });
+      return NextResponse.json(
+        { error: "AI returned invalid response format. Please try again." },
+        { status: 500 }
+      );
     }
 
-    // Save analysis
+    // Save analysis to Supabase
     const { data: savedAnalysis, error: saveError } = await supabaseAdmin
       .from("analyses")
       .insert({
@@ -91,7 +74,9 @@ export async function POST(req: NextRequest) {
       .select()
       .single();
 
-    if (saveError) throw saveError;
+    if (saveError) {
+      console.warn("Supabase analysis save error, returning in-memory:", saveError);
+    }
 
     // Update contract status
     await supabaseAdmin
@@ -99,8 +84,18 @@ export async function POST(req: NextRequest) {
       .update({ status: "done", risk_score: analysis.risk_score })
       .eq("id", contractId);
 
-    return NextResponse.json({ analysis: savedAnalysis });
+    const resultPayload = savedAnalysis || {
+      contract_id: contractId,
+      ...analysis,
+      created_at: new Date().toISOString(),
+    };
 
+    // Attach parsed indian_compliance if generated
+    if (analysis.indian_compliance) {
+      resultPayload.indian_compliance = analysis.indian_compliance;
+    }
+
+    return NextResponse.json({ analysis: resultPayload });
   } catch (error) {
     console.error("Analyze error:", error);
 
