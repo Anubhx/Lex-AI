@@ -11,6 +11,10 @@
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 
+<p align="center">
+  <img src="docs/demo.gif" alt="LexAI Interactive Demo" width="100%" />
+</p>
+
 ---
 
 ## What It Does
