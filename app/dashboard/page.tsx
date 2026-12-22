@@ -31,55 +31,31 @@ export default function DashboardPage() {
   };
 
   return (
-    <main className="min-h-screen dot-grid" style={{ background: "var(--bg)", color: "var(--text)" }}>
-      <nav style={{ borderBottom: "1px solid var(--border)", padding: "0 2rem" }} className="flex items-center justify-between h-14">
-        <Link href="/" className="flex items-center gap-2" style={{ textDecoration: "none" }}>
-          <div style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--green)" }} />
-          <span style={{ fontWeight: 700, letterSpacing: "-0.02em", fontSize: "1rem", color: "var(--text)" }}>LexAI</span>
-        </Link>
-        <div className="flex items-center gap-4">
-          <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>Dashboard</span>
+    <main className="min-h-screen">
+      <nav className="topbar">
+        <div className="topbar-inner">
+          <Link href="/" className="brand flex items-center gap-2"><img src="/logo.svg" alt="" width={28} height={28} />LexAI</Link>
           <UserButton />
         </div>
       </nav>
 
-      <div style={{ maxWidth: "900px", margin: "0 auto", padding: "3rem 2rem" }}>
-        <div style={{ marginBottom: "2.5rem" }}>
-          <h1 style={{ fontSize: "1.8rem", fontWeight: 700, letterSpacing: "-0.03em", marginBottom: "0.3rem" }}>
-            My Contracts
-          </h1>
-          <p style={{ color: "var(--muted)", fontSize: "0.85rem" }}>Upload a contract to get instant AI risk analysis</p>
-        </div>
-
-        <div style={{ marginBottom: "3rem" }}>
-          <UploadZone />
-        </div>
+      <div className="mx-auto max-w-[55rem] px-5 py-10">
+        <h1 className="text-3xl font-semibold mb-6">My contracts</h1>
+        <div className="mb-10"><UploadZone /></div>
 
         {loading ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="glass" style={{ height: "140px", borderRadius: "14px", animation: "pulse 2s infinite" }} />
-            ))}
-          </div>
+          <p role="status" className="card muted text-center">Loading your contracts…</p>
         ) : contracts.length === 0 ? (
-          <div className="glass" style={{
-            borderRadius: "16px", padding: "4rem 2rem",
-            textAlign: "center", borderStyle: "dashed"
-          }}>
-            <p style={{ fontSize: "2rem", marginBottom: "1rem" }}>📄</p>
-            <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>No contracts yet. Upload your first one above.</p>
-          </div>
+          <p className="card muted text-center">No contracts yet. Upload one above or open a sample.</p>
         ) : (
-          <div>
-            <p style={{ fontSize: "0.75rem", color: "var(--muted)", marginBottom: "1rem", letterSpacing: "0.05em" }}>
-              {contracts.length} CONTRACT{contracts.length !== 1 ? "S" : ""}
-            </p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+          <>
+            <h2 className="text-xl font-semibold mb-3">{contracts.length} contract{contracts.length !== 1 ? "s" : ""}</h2>
+            <ul className="card !p-0">
               {contracts.map((contract) => (
                 <ContractCard key={contract.id} contract={contract} onDelete={handleDelete} />
               ))}
-            </div>
-          </div>
+            </ul>
+          </>
         )}
       </div>
     </main>

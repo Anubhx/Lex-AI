@@ -10,6 +10,12 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { clauseTitle, originalText, riskExplanation, contractType, posture = "indian_law_compliant" } = body as RedlineOptions;
 
+    // Reachable without sign-in for the samples, so keep each model call small.
+    const inputLength = `${clauseTitle ?? ""}${originalText ?? ""}${riskExplanation ?? ""}${contractType ?? ""}`.length;
+    if (inputLength > 6000) {
+      return NextResponse.json({ error: "Clause is too long to redline" }, { status: 413 });
+    }
+
     if (!clauseTitle || !originalText) {
       return NextResponse.json(
         { error: "Clause title and original text are required" },
