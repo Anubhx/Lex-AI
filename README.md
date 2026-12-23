@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.svg" alt="" width="80" height="80"></p>
+
 # ⚖️ LexAI — AI-Powered Legal Contract Analyzer
 
 > Upload any legal contract. Get instant AI risk analysis in 60 seconds.
@@ -11,9 +13,28 @@
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 
-<p align="center">
-  <img src="docs/demo.gif" alt="LexAI Interactive Demo" width="100%" />
-</p>
+## Demo
+
+Recorded on a local build with sample data. Sign-in and AI responses are stand-ins, so no real account or document appears.
+
+### Landing page: one clause from upload to Word export
+
+![Landing page: one clause from upload to Word export](docs/media/lex-home.gif)
+
+[4K video](docs/media/lex-home-4k.mp4)
+
+### Opening a sample contract and reading its red flags
+
+![Opening a sample contract and reading its red flags](docs/media/lex-risks.gif)
+
+[4K video](docs/media/lex-risks-4k.mp4)
+
+### Indian law audit, missing clauses and the negotiated text
+
+![Indian law audit, missing clauses and the negotiated text](docs/media/lex-audit.gif)
+
+[4K video](docs/media/lex-audit-4k.mp4)
+
 
 ---
 

@@ -100,6 +100,18 @@ export async function PATCH(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    // The analyses table has no user column, so confirm ownership before writing to either table.
+    const { data: owned } = await supabaseAdmin
+      .from("contracts")
+      .select("id")
+      .eq("id", id)
+      .eq("user_id", userId)
+      .single();
+
+    if (!owned) {
+      return NextResponse.json({ error: "Contract not found" }, { status: 404 });
+    }
+
     // Update contract if full text or risk score provided
     if (full_text || risk_score !== undefined) {
       const updateData: Record<string, unknown> = {};

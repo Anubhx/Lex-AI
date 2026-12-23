@@ -3,12 +3,6 @@ import { useState } from "react";
 import { Clause, RedlineSuggestion } from "@/types/contract";
 import DiffViewer from "./DiffViewer";
 
-const riskStyle = {
-  high: { color: "#ef4444", bg: "rgba(239,68,68,0.08)", border: "rgba(239,68,68,0.2)" },
-  medium: { color: "#f59e0b", bg: "rgba(245,158,11,0.08)", border: "rgba(245,158,11,0.2)" },
-  low: { color: "#10b981", bg: "rgba(16,185,129,0.08)", border: "rgba(16,185,129,0.2)" },
-};
-
 interface ClauseCardProps {
   clause: Clause;
   index?: number;
@@ -23,10 +17,6 @@ export default function ClauseCard({ clause, index = 0, onApplyRedline }: Clause
   const [isApplying, setIsApplying] = useState(false);
 
   const isNegotiated = clause.is_negotiated || (clause.redline && clause.redline.status === "applied");
-  const s = isNegotiated
-    ? { color: "#10b981", bg: "rgba(16,185,129,0.12)", border: "rgba(16,185,129,0.3)" }
-    : riskStyle[clause.risk] || riskStyle.low;
-
   const handleFetchRedline = async () => {
     if (redlineData) {
       setShowDiff(true);
@@ -76,155 +66,30 @@ export default function ClauseCard({ clause, index = 0, onApplyRedline }: Clause
   };
 
   return (
-    <div
-      className="glass"
-      style={{
-        borderRadius: "12px",
-        padding: "1.25rem",
-        transition: "border-color 0.2s",
-        border: isNegotiated ? "1px solid var(--green-border)" : "1px solid var(--border)",
-      }}
-      onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--green-border)")}
-      onMouseLeave={(e) =>
-        (e.currentTarget.style.borderColor = isNegotiated ? "var(--green-border)" : "var(--border)")
-      }
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          cursor: "pointer",
-          flexWrap: "wrap",
-          gap: "0.5rem",
-        }}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-          <span
-            style={{
-              fontSize: "0.68rem",
-              fontWeight: 700,
-              padding: "0.2rem 0.6rem",
-              borderRadius: "100px",
-              background: s.bg,
-              border: `1px solid ${s.border}`,
-              color: s.color,
-              textTransform: "uppercase",
-            }}
-          >
-            {isNegotiated ? "✓ Negotiated" : `${clause.risk} Risk`}
-          </span>
-
-          <h4 style={{ fontWeight: 600, fontSize: "0.88rem", margin: 0 }}>{clause.title}</h4>
-
-          {clause.type && (
-            <span style={{ fontSize: "0.7rem", color: "var(--muted)", opacity: 0.8 }}>
-              ({clause.type.replace(/_/g, " ")})
-            </span>
-          )}
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          {clause.risk !== "low" && !isNegotiated && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleFetchRedline();
-              }}
-              disabled={loadingRedline}
-              style={{
-                background: "rgba(16, 185, 129, 0.12)",
-                color: "var(--green)",
-                border: "1px solid var(--green-border)",
-                padding: "0.3rem 0.75rem",
-                borderRadius: "6px",
-                fontSize: "0.72rem",
-                fontWeight: 600,
-                cursor: loadingRedline ? "wait" : "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.3rem",
-              }}
-            >
-              {loadingRedline ? "Negotiating..." : "✨ Fix Risk / Redline"}
-            </button>
-          )}
-
-          {isNegotiated && (
-            <span style={{ color: "var(--green)", fontSize: "0.75rem", fontWeight: 600 }}>
-              Applied to Full Text
-            </span>
-          )}
-
-          <span style={{ color: "var(--muted)", fontSize: "0.75rem" }}>{expanded ? "▲" : "▼"}</span>
-        </div>
+    <div className="card">
+      <div className="row between">
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="flex-1 min-w-48 text-left row cursor-pointer">
+          <span className={`tag ${isNegotiated ? "tag-ok" : `tag-${clause.risk}`}`}>{isNegotiated ? "Negotiated" : `${clause.risk} risk`}</span>
+          <span className="serif font-semibold">{clause.title}</span>
+          <span className="small muted">{expanded ? "Hide" : "Show"}</span>
+        </button>
+        {clause.risk !== "low" && !isNegotiated && (
+          <button type="button" className="btn" onClick={handleFetchRedline} disabled={loadingRedline}>
+            {loadingRedline ? "Drafting…" : "Draft redline"}
+          </button>
+        )}
       </div>
 
       {expanded && (
-        <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-          <p style={{ color: "var(--muted)", fontSize: "0.82rem", lineHeight: 1.6, margin: 0 }}>
-            {clause.explanation}
-          </p>
-
+        <div className="stack mt-4">
+          <p className="small muted">{clause.explanation}</p>
           {clause.indian_law_notes && (
-            <div
-              style={{
-                padding: "0.5rem 0.75rem",
-                borderRadius: "6px",
-                background: "rgba(245, 158, 11, 0.08)",
-                border: "1px solid rgba(245, 158, 11, 0.2)",
-                fontSize: "0.75rem",
-                color: "#f59e0b",
-              }}
-            >
-              🇮🇳 <strong>Indian Contract Act Note: </strong> {clause.indian_law_notes}
-            </div>
+            <p className="note note-warn"><strong>Indian Contract Act: </strong>{clause.indian_law_notes}</p>
           )}
-
-          <div
-            style={{
-              borderLeft: isNegotiated ? "3px solid var(--green)" : "2px solid var(--green-border)",
-              paddingLeft: "0.75rem",
-              color: "var(--text)",
-              fontSize: "0.8rem",
-              background: isNegotiated ? "rgba(16, 185, 129, 0.05)" : "rgba(255,255,255,0.01)",
-              padding: "0.75rem",
-              borderRadius: "0 6px 6px 0",
-              fontFamily: "monospace",
-              lineHeight: 1.6,
-            }}
-          >
-            {clause.content}
-          </div>
-
+          <p className="doc quote">{clause.content}</p>
           {clause.recommendation && !isNegotiated && (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
-              <p style={{ color: "var(--green)", fontSize: "0.76rem", margin: 0 }}>
-                💡 <strong>Suggested Negotiation: </strong> {clause.recommendation}
-              </p>
-              {!showDiff && (
-                <button
-                  onClick={() => handleFetchRedline()}
-                  style={{
-                    background: "var(--green)",
-                    color: "#000",
-                    border: "none",
-                    padding: "0.35rem 0.8rem",
-                    borderRadius: "5px",
-                    fontWeight: 700,
-                    fontSize: "0.74rem",
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  Side-by-Side Diff →
-                </button>
-              )}
-            </div>
+            <p className="small"><strong>Suggested change: </strong>{clause.recommendation}</p>
           )}
-
-          {/* Inline Live Side-by-Side Diff */}
           {showDiff && redlineData && (
             <DiffViewer
               originalText={clause.original_content || clause.content}
