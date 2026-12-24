@@ -13,6 +13,12 @@
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 
+## Launch video
+
+[![LexAI launch video. Opens the portfolio page with the player.](docs/brag.jpg)](https://anubhx.runs-on.dev/#/works/lexai)
+
+Watch it on [my portfolio](https://anubhx.runs-on.dev/#/works/lexai) or download [docs/brag.mp4](docs/brag.mp4). About 20 seconds, with sound.
+
 ## Demo
 
 Recorded on a local build with sample data. Sign-in and AI responses are stand-ins, so no real account or document appears.
